@@ -1,46 +1,46 @@
-# 📚 Gerenciador de Livros: API REST com FastAPI
+# Book Manager API: a REST API with FastAPI
 
-API RESTful de gerenciamento de livros desenvolvida com **FastAPI**, **SQLAlchemy (async)**, **PostgreSQL**, **Redis**, **Celery** e **Kafka**, com logs centralizados no **ELK Stack**, testes com **pytest** e CI no **GitHub Actions**, totalmente containerizada com **Docker Compose**. Projeto prático do curso **Full Stack Python da EBAC**.
+A RESTful book management API built with **FastAPI**, **SQLAlchemy (async)**, **PostgreSQL**, **Redis**, **Celery** and **Kafka**, with centralized logs in the **ELK Stack**, tests with **pytest** and CI on **GitHub Actions**, fully containerized with **Docker Compose**. Hands-on project from the **EBAC Full Stack Python** course. Route and field names are in Portuguese, as the course asked.
 
-> Sobe com dois comandos. Não é preciso instalar Python, Poetry, PostgreSQL ou Redis na máquina, só Docker.
-
----
-
-## 🧠 Sobre o projeto
-
-Este projeto simula o back-end de uma livraria, expondo endpoints CRUD para gerenciar um catálogo de livros. O armazenamento é feito em um banco **PostgreSQL**, com persistência via **SQLAlchemy ORM** em modo assíncrono, e as listagens são aceleradas por uma camada de **cache em Redis** com estratégia cache-aside.
-
-Além do CRUD, a aplicação demonstra **processamento assíncrono em background** com **Celery**: tarefas demoradas são publicadas em uma fila no Redis e executadas por um worker separado, sem bloquear a resposta HTTP.
-
-A aplicação roda em dez containers orquestrados pelo Docker Compose: a API, o banco, o cache/broker, o worker do Celery, o Kafka (com ZooKeeper e Kafka UI) e o ELK Stack (Elasticsearch, Logstash e Kibana), com healthcheck, controle de ordem de inicialização e volume nomeado para persistência dos dados.
-
-> ℹ️ O projeto evoluiu junto com o curso: começou em junho de 2026 com um dicionário em memória e ganhou uma camada nova a cada módulo. Kafka, ELK e Kubernetes estão aqui como exercício de estudo, não como a arquitetura que eu recomendaria para um CRUD deste tamanho.
+> It starts with two commands. You don't need Python, Poetry, PostgreSQL or Redis on your machine, only Docker.
 
 ---
 
-## 🚀 Tecnologias utilizadas
+## About
 
-- [Docker](https://www.docker.com/) e **Docker Compose**: containerização e orquestração
+This project simulates the back end of a bookstore, exposing CRUD endpoints to manage a book catalog. Data is stored in **PostgreSQL**, persisted through the **SQLAlchemy ORM** in async mode, and listings are sped up by a **Redis cache** layer using the cache-aside strategy.
+
+Beyond the CRUD, the app demonstrates **background processing** with **Celery**: slow tasks are published to a queue in Redis and run by a separate worker, without blocking the HTTP response.
+
+The app runs in ten containers orchestrated by Docker Compose: the API, the database, the cache/broker, the Celery worker, Kafka (with ZooKeeper and Kafka UI) and the ELK Stack (Elasticsearch, Logstash and Kibana), with healthchecks, startup ordering and a named volume for data persistence.
+
+> The project grew along with the course: it started in June 2026 as an in-memory dictionary and gained a new layer with each module. Kafka, ELK and Kubernetes are here as study exercises, not as the architecture I would recommend for a CRUD of this size.
+
+---
+
+## Tech stack
+
+- [Docker](https://www.docker.com/) and **Docker Compose**: containerization and orchestration
 - [Python 3.14](https://www.python.org/)
 - [FastAPI](https://fastapi.tiangolo.com/)
-- [Uvicorn](https://www.uvicorn.org/): servidor ASGI
-- [SQLAlchemy 2.0](https://www.sqlalchemy.org/): ORM em modo assíncrono (`AsyncSession`)
+- [Uvicorn](https://www.uvicorn.org/): ASGI server
+- [SQLAlchemy 2.0](https://www.sqlalchemy.org/): ORM in async mode (`AsyncSession`)
 - [PostgreSQL 18](https://www.postgresql.org/) via **asyncpg**
-- [Redis 8](https://redis.io/) via `redis.asyncio`: cache de leitura e broker do Celery
-- [Celery 5](https://docs.celeryq.dev/): fila de tarefas em background
-- [Apache Kafka](https://kafka.apache.org/) (imagens Confluent 7.9) via `kafka-python`: eventos de criação de livros, com [Kafka UI](https://github.com/provectus/kafka-ui) para inspecionar os tópicos
-- [ELK Stack 8.11](https://www.elastic.co/elastic-stack): logs em JSON lidos pelo Logstash, indexados no Elasticsearch e consultados no Kibana
-- [pytest](https://docs.pytest.org/) e `pytest-mock`: testes automatizados
-- [GitHub Actions](https://docs.github.com/actions): CI com testes e validação da imagem Docker
-- Manifests de [Kubernetes](https://kubernetes.io/) (`deployment.yaml` e `service.yaml`): estudo de deploy em cluster local
-- [Pydantic](https://docs.pydantic.dev/): validação e serialização de dados
-- [python-dotenv](https://pypi.org/project/python-dotenv/): variáveis de ambiente
-- [Poetry](https://python-poetry.org/): gerenciamento de dependências
-- Swagger UI (embutido no FastAPI): documentação interativa
+- [Redis 8](https://redis.io/) via `redis.asyncio`: read cache and Celery broker
+- [Celery 5](https://docs.celeryq.dev/): background task queue
+- [Apache Kafka](https://kafka.apache.org/) (Confluent 7.9 images) via `kafka-python`: book creation events, with [Kafka UI](https://github.com/provectus/kafka-ui) to inspect topics
+- [ELK Stack 8.11](https://www.elastic.co/elastic-stack): JSON logs read by Logstash, indexed in Elasticsearch and searched in Kibana
+- [pytest](https://docs.pytest.org/) and `pytest-mock`: automated tests
+- [GitHub Actions](https://docs.github.com/actions): CI with tests and Docker image validation
+- [Kubernetes](https://kubernetes.io/) manifests (`deployment.yaml` and `service.yaml`): local cluster deployment study
+- [Pydantic](https://docs.pydantic.dev/): data validation and serialization
+- [python-dotenv](https://pypi.org/project/python-dotenv/): environment variables
+- [Poetry](https://python-poetry.org/): dependency management
+- Swagger UI (built into FastAPI): interactive docs
 
 ---
 
-## 🏗️ Arquitetura
+## Architecture
 
 ```
 ┌──────────────────────────────────────────────────────────────────┐
@@ -52,14 +52,14 @@ A aplicação roda em dez containers orquestrados pelo Docker Compose: a API, o 
 │   │      :8000       │        │      :5432       │               │
 │   └────────┬─────────┘        └────────┬─────────┘               │
 │            │                           │                         │
-│            │ cache + fila         ┌────────┐                     │
+│            │ cache + queue        ┌────────┐                     │
 │            ▼                      │ pgdata │                     │
 │   ┌──────────────────┐            │(volume)│                     │
 │   │  livros-cache    │            └────────┘                     │
 │   │     Redis 8      │                                           │
 │   │      :6379       │                                           │
 │   └────────▲─────────┘                                           │
-│            │ consome a fila "livros"                             │
+│            │ consumes the "livros" queue                         │
 │   ┌────────┴─────────┐                                           │
 │   │  livros-celery   │                                           │
 │   │  Celery worker   │                                           │
@@ -67,369 +67,369 @@ A aplicação roda em dez containers orquestrados pelo Docker Compose: a API, o 
 └────────────┼────────────────────────┼────────────────────────────┘
              ▼                        ▼
       localhost:8000            localhost:5433
-       (API / Swagger)        (acesso via pgAdmin)
+       (API / Swagger)        (pgAdmin access)
 ```
 
-A API acessa o banco pelo hostname `db` e o Redis pelo hostname `redis`, ambos na rede interna do Compose. A porta `5433` existe apenas para inspeção externa do banco (pgAdmin, DBeaver).
+The API reaches the database at the hostname `db` and Redis at the hostname `redis`, both on the Compose internal network. Port `5433` exists only for inspecting the database from outside (pgAdmin, DBeaver).
 
-O Redis acumula duas funções: cache das listagens e broker/backend do Celery.
+Redis has two jobs: caching listings and acting as Celery's broker and result backend.
 
-O diagrama mostra o núcleo da aplicação. Os serviços de estudo também sobem no mesmo Compose: Kafka com ZooKeeper e Kafka UI (porta `8080`), e Elasticsearch, Logstash e Kibana (portas `9200` e `5601`). Eles estão descritos nas seções [Eventos com Kafka](#-eventos-com-kafka) e [Logs com ELK Stack](#-logs-com-elk-stack).
-
----
-
-## 📋 Funcionalidades
-
-| Método | Endpoint             | Descrição                                 | Auth |
-| ------ | -------------------- | ----------------------------------------- | ---- |
-| GET    | `/`                  | Rota raiz                                 | ❌   |
-| GET    | `/health`            | Health check da aplicação                 | ❌   |
-| POST   | `/calcular/soma`     | Enfileira uma soma no Celery              | ❌   |
-| POST   | `/calcular/fatorial` | Enfileira um fatorial no Celery           | ❌   |
-| GET    | `/tarefas/recentes`  | Status e resultado das últimas 50 tarefas | ❌   |
-| GET    | `/ler`               | Lista os livros com paginação (com cache) | ✅   |
-| POST   | `/adicionar`         | Adiciona um novo livro                    | ✅   |
-| PATCH  | `/atualizar/{id}`    | Atualização parcial de um livro           | ✅   |
-| DELETE | `/deletar/{id}`      | Remove um livro pelo ID                   | ✅   |
-| GET    | `/debug/redis`       | Inspeciona as chaves do cache e seus TTLs | ✅   |
-
-> Os endpoints de livros e o `/debug/redis` requerem autenticação via **HTTP Basic Auth**.
+The diagram shows the core of the app. The study services also start in the same Compose file: Kafka with ZooKeeper and Kafka UI (port `8080`), and Elasticsearch, Logstash and Kibana (ports `9200` and `5601`). They are described in [Events with Kafka](#events-with-kafka) and [Logs with the ELK Stack](#logs-with-the-elk-stack).
 
 ---
 
-## ⚙️ Processamento em background com Celery
+## Features
 
-Os endpoints `/calcular/*` não executam o cálculo na requisição. Eles publicam uma mensagem no Redis e devolvem imediatamente um `task_id`, com status `200`. O worker consome a fila e executa em outro processo.
+| Method | Endpoint             | Description                                  | Auth |
+| ------ | -------------------- | -------------------------------------------- | ---- |
+| GET    | `/`                  | Root route                                   | No   |
+| GET    | `/health`            | App health check                             | No   |
+| POST   | `/calcular/soma`     | Queues a sum in Celery                       | No   |
+| POST   | `/calcular/fatorial` | Queues a factorial in Celery                 | No   |
+| GET    | `/tarefas/recentes`  | Status and result of the last 50 tasks       | No   |
+| GET    | `/ler`               | Lists books with pagination (cached)         | Yes  |
+| POST   | `/adicionar`         | Adds a book                                  | Yes  |
+| PATCH  | `/atualizar/{id}`    | Partially updates a book                     | Yes  |
+| DELETE | `/deletar/{id}`      | Deletes a book by ID                         | Yes  |
+| GET    | `/debug/redis`       | Inspects the cache keys and their TTLs       | Yes  |
 
-As tasks incluem um `time.sleep(3)` proposital, para tornar visível a diferença entre "aceitar o trabalho" e "concluir o trabalho".
+> The book endpoints and `/debug/redis` require **HTTP Basic Auth**.
 
-### Registro das tasks
+---
 
-O objeto `Celery` é criado em `app/celery_app.py` com `include=["app.tasks"]`. Sem isso, o worker sobe com a lista `[tasks]` vazia: o decorador `@celery_app.task` só registra a função quando o módulo é efetivamente importado, e o worker não importa o `main.py`.
+## Background processing with Celery
 
-### Roteamento da fila
+The `/calcular/*` endpoints don't run the calculation during the request. They publish a message to Redis and immediately return a `task_id`, with status `200`. The worker consumes the queue and runs the task in another process.
 
-O worker é iniciado com `-Q livros`, ou seja, escuta apenas a fila `livros`. Por padrão, o Celery publica na fila `celery`. Sem roteamento explícito, as mensagens ficariam paradas no Redis para sempre.
+The tasks include a deliberate `time.sleep(3)`, to make the difference between "accepting the work" and "finishing the work" visible.
 
-A ligação é feita pela configuração `task_routes`, que envia tudo que casa com `app.tasks.*` para a fila `livros`.
+### Registering the tasks
 
-### Verificando
+The `Celery` object is created in `app/celery_app.py` with `include=["app.tasks"]`. Without it, the worker starts with an empty `[tasks]` list: the `@celery_app.task` decorator only registers the function when its module is actually imported, and the worker doesn't import `main.py`.
+
+### Queue routing
+
+The worker starts with `-Q livros`, so it only listens to the `livros` queue. By default, Celery publishes to the `celery` queue. Without explicit routing, messages would sit in Redis forever.
+
+The `task_routes` setting makes the link, sending everything that matches `app.tasks.*` to the `livros` queue.
+
+### Checking it
 
 ```bash
 docker compose logs celery --tail 20
 docker compose exec redis redis-cli LLEN livros
 ```
 
-O log deve mostrar `received` e, três segundos depois, `succeeded`.
+The log should show `received` and, three seconds later, `succeeded`.
 
 ---
 
-## ⚡ Estratégia de cache
+## Caching strategy
 
-O cache usa o padrão **cache-aside** (lazy loading): a aplicação consulta o cache primeiro e só vai ao banco quando não encontra o dado.
+The cache follows the **cache-aside** pattern (lazy loading): the app checks the cache first and only goes to the database when the data isn't there.
 
-### Fluxo do `GET /ler`
+### `GET /ler` flow
 
-1. Monta a chave a partir dos parâmetros de paginação: `livros:page=1&limit=10`
-2. Consulta o Redis
-3. **Cache hit**: devolve o JSON armazenado, sem tocar no banco
-4. **Cache miss**: consulta o PostgreSQL, serializa a resposta, grava no Redis com `SETEX` e devolve
+1. Builds the key from the pagination parameters: `livros:page=1&limit=10`
+2. Looks it up in Redis
+3. **Cache hit**: returns the stored JSON without touching the database
+4. **Cache miss**: queries PostgreSQL, serializes the response, stores it in Redis with `SETEX` and returns it
 
-A chave inclui `page` e `limit` porque cada combinação produz uma resposta diferente. Uma chave única para "a listagem" devolveria a página errada.
+The key includes `page` and `limit` because each combination produces a different response. A single key for "the listing" would return the wrong page.
 
-### Famílias de chave
+### Key families
 
-| Padrão                  | Criada em         | TTL  | Consumida em        |
-| ----------------------- | ----------------- | ---- | ------------------- |
-| `livros:page=X&limit=Y` | `GET /ler`        | 30 s | `GET /ler`          |
-| `livro:{id}`            | `POST /adicionar` | 30 s | ainda não consumida |
+| Pattern                 | Created in        | TTL  | Read in          |
+| ----------------------- | ----------------- | ---- | ---------------- |
+| `livros:page=X&limit=Y` | `GET /ler`        | 30 s | `GET /ler`       |
+| `livro:{id}`            | `POST /adicionar` | 30 s | not read yet     |
 
-> ℹ️ O TTL de **30 segundos** é intencionalmente baixo para fins de demonstração: permite observar a expiração acontecendo em tempo real pelo `/debug/redis`. Em cenário real, listagens usam TTLs de minutos.
+> The **30-second** TTL is deliberately short for demonstration: it lets you watch keys expire in real time through `/debug/redis`. In a real scenario, listings use TTLs of minutes.
 
-O `/debug/redis` filtra pelo padrão `livro:*`, com os dois pontos fixos. Sem eles, o padrão `livro*` também casaria com as chaves de listagem `livros:...`, misturando as duas famílias na resposta.
+`/debug/redis` filters by the pattern `livro:*`, colon included. Without it, the pattern `livro*` would also match the listing keys `livros:...`, mixing both families in the response.
 
-### Invalidação
+### Invalidation
 
-TTL sozinho não basta: sem invalidação explícita, um livro recém-criado levaria até 30 segundos para aparecer na listagem. Por isso toda escrita bem-sucedida invalida o cache, sempre **depois** do `commit` (se a transação falha, o cache não é tocado).
+A TTL alone isn't enough: without explicit invalidation, a newly created book could take up to 30 seconds to appear in the listing. So every successful write invalidates the cache, always **after** the `commit` (if the transaction fails, the cache is left alone).
 
-| Operação                | Ação no cache                                         |
+| Operation               | Cache action                                          |
 | ----------------------- | ----------------------------------------------------- |
-| `POST /adicionar`       | grava `livro:{id}` e apaga todas as chaves `livros:*` |
-| `PATCH /atualizar/{id}` | apaga `livro:{id}` e todas as chaves `livros:*`       |
-| `DELETE /deletar/{id}`  | apaga `livro:{id}` e todas as chaves `livros:*`       |
+| `POST /adicionar`       | stores `livro:{id}` and deletes every `livros:*` key  |
+| `PATCH /atualizar/{id}` | deletes `livro:{id}` and every `livros:*` key         |
+| `DELETE /deletar/{id}`  | deletes `livro:{id}` and every `livros:*` key         |
 
-### Serialização
+### Serialization
 
-O módulo `json` da biblioteca padrão não sabe serializar objetos do SQLAlchemy. A resposta é montada com `SchemaLivrosOrdenacaoResponse.model_validate(...)` e gravada com `.model_dump_json()`, delegando a serialização ao Pydantic. Os schemas usam `ConfigDict(from_attributes=True)`, que permite construir o modelo a partir dos atributos do objeto ORM.
+The standard library `json` module can't serialize SQLAlchemy objects. The response is built with `SchemaLivrosOrdenacaoResponse.model_validate(...)` and stored with `.model_dump_json()`, leaving serialization to Pydantic. The schemas use `ConfigDict(from_attributes=True)`, which builds the model from the ORM object's attributes.
 
-### Tolerância a falhas
+### Fault tolerance
 
-O cliente Redis é criado com `socket_connect_timeout` e `socket_timeout` de 2 segundos. Sem esses limites, o padrão do `redis-py` é esperar indefinidamente, o que transformaria uma indisponibilidade do cache em requisições penduradas.
-
----
-
-## 🔄 Stack assíncrona
-
-O projeto usa I/O assíncrono de ponta a ponta, e isso exige coerência em todas as camadas:
-
-| Camada    | Peça                                         |
-| --------- | -------------------------------------------- |
-| Engine    | `create_async_engine` + driver `asyncpg`     |
-| Sessão    | `async_sessionmaker` e `AsyncSession`        |
-| Redis     | `redis.asyncio`, com `await` em todo comando |
-| Endpoints | `async def`                                  |
-
-Dois pontos que costumam passar despercebidos:
-
-**A URL precisa declarar o driver.** `postgresql://` faz o SQLAlchemy escolher o psycopg2, que é síncrono, e a engine assíncrona recusa. O formato correto é `postgresql+asyncpg://`.
-
-**`session.add()` não é assíncrono.** Ele apenas coloca o objeto na sessão em memória. Só `commit`, `refresh`, `execute`, `flush` e `delete` recebem `await`.
+The Redis client is created with a 2-second `socket_connect_timeout` and `socket_timeout`. Without these limits, `redis-py` waits forever by default, which would turn a cache outage into hanging requests.
 
 ---
 
-## 📨 Eventos com Kafka
+## Async stack
 
-Toda vez que um livro é criado com sucesso, a API publica um evento no tópico `livros_eventos`:
+The project uses async I/O end to end, and that requires consistency across every layer:
+
+| Layer     | Piece                                          |
+| --------- | ---------------------------------------------- |
+| Engine    | `create_async_engine` + the `asyncpg` driver   |
+| Session   | `async_sessionmaker` and `AsyncSession`        |
+| Redis     | `redis.asyncio`, with `await` on every command |
+| Endpoints | `async def`                                    |
+
+Two points that are easy to miss:
+
+**The URL must name the driver.** `postgresql://` makes SQLAlchemy pick psycopg2, which is synchronous, and the async engine rejects it. The correct format is `postgresql+asyncpg://`.
+
+**`session.add()` isn't async.** It only puts the object in the in-memory session. Only `commit`, `refresh`, `execute`, `flush` and `delete` take `await`.
+
+---
+
+## Events with Kafka
+
+Every time a book is created successfully, the API publishes an event to the `livros_eventos` topic:
 
 ```json
 {"acao": "criar", "livro": {"nome": "...", "autor": "...", "ano": 1954, "sinopse": "..."}}
 ```
 
-O producer (`app/kafka_producer.py`) é criado sob demanda na primeira publicação e serializa o evento em JSON. O Kafka roda com ZooKeeper, e o Kafka UI fica em `http://localhost:8080` para ver os tópicos e as mensagens.
+The producer (`app/kafka_producer.py`) is created on demand at the first publish and serializes the event as JSON. Kafka runs with ZooKeeper, and Kafka UI is at `http://localhost:8080` to browse topics and messages.
 
 ---
 
-## 📊 Logs com ELK Stack
+## Logs with the ELK Stack
 
-A configuração de logging fica em `logging.yaml` e escreve em dois lugares: no terminal, em texto, e em `logs/app.log`, em JSON (uma linha por evento, via `app/log_formatter.py`). O log de acesso do uvicorn também vai para o arquivo.
+Logging is configured in `logging.yaml` and writes to two places: the terminal, as text, and `logs/app.log`, as JSON (one line per event, via `app/log_formatter.py`). The uvicorn access log goes to the file too.
 
-O caminho de um evento de log:
+The path of a log event:
 
-1. A API escreve a linha JSON em `logs/app.log`.
-2. O Logstash (`logstash/logstash.conf`) lê o arquivo, quebra as linhas de acesso em campos (IP, método, rota, status) e usa o horário da aplicação como `@timestamp`.
-3. O Elasticsearch guarda um índice por dia (`livros-logs-AAAA.MM.DD`).
-4. O Kibana, em `http://localhost:5601`, consulta esses índices.
+1. The API writes the JSON line to `logs/app.log`.
+2. Logstash (`logstash/logstash.conf`) reads the file, splits access lines into fields (IP, method, route, status) and uses the app's time as `@timestamp`.
+3. Elasticsearch keeps one index per day (`livros-logs-YYYY.MM.DD`).
+4. Kibana, at `http://localhost:5601`, queries those indexes.
 
 ---
 
-## 🧪 Testes
+## Tests
 
 ```bash
 poetry run pytest
 ```
 
-| Arquivo                      | O que testa                                                    |
-| ---------------------------- | -------------------------------------------------------------- |
-| `tests/test_auth.py`         | Autenticação HTTP Basic (credenciais certas e erradas)         |
-| `tests/test_database.py`     | Listagem de livros contra um PostgreSQL real (`DATABASE_URL_TEST`) |
-| `tests/test_tasks.py`        | Funções de soma e fatorial, incluindo fatorial negativo        |
-| `tests/test_tasks_celery.py` | Execução das tasks do Celery                                   |
-| `tests/test_tasks_endpoint.py` | Endpoints `/calcular/*` com o Celery mockado (`pytest-mock`) |
+| File                           | What it tests                                                    |
+| ------------------------------ | ---------------------------------------------------------------- |
+| `tests/test_auth.py`           | HTTP Basic authentication (right and wrong credentials)          |
+| `tests/test_database.py`       | Book listing against a real PostgreSQL (`DATABASE_URL_TEST`)     |
+| `tests/test_tasks.py`          | Sum and factorial functions, including a negative factorial      |
+| `tests/test_tasks_celery.py`   | Running the Celery tasks                                         |
+| `tests/test_tasks_endpoint.py` | `/calcular/*` endpoints with Celery mocked (`pytest-mock`)       |
 
 ---
 
-## 🔁 CI com GitHub Actions
+## CI with GitHub Actions
 
-O workflow `.github/workflows/python-app.yml` roda a cada push na `main`:
+The `.github/workflows/python-app.yml` workflow runs on every push to `main`:
 
-1. Sobe um PostgreSQL temporário como serviço do job.
-2. Instala Python 3.14, Poetry e as dependências.
-3. Roda o `pytest`.
-4. Constrói a imagem Docker, sobe um container dela e confere se a API responde.
-5. Remove o container de validação.
-
----
-
-## ☸️ Kubernetes (estudo)
-
-`deployment.yaml` e `service.yaml` descrevem a API num cluster local: 2 réplicas, `readinessProbe` em `/docs`, limites de CPU e memória e um Service do tipo ClusterIP. As variáveis vêm de um Secret criado a partir do `.env`. O `script.sh` aplica os dois arquivos e faz o `port-forward` para `localhost:8000`. Os manifests sobem só a API; banco, Redis e os demais serviços não estão no cluster.
+1. Starts a temporary PostgreSQL as a job service.
+2. Installs Python 3.14, Poetry and the dependencies.
+3. Runs `pytest`.
+4. Builds the Docker image, starts a container from it and checks that the API responds.
+5. Removes the validation container.
 
 ---
 
-## 🛠️ Como executar
+## Kubernetes (study)
 
-### Pré-requisitos
+`deployment.yaml` and `service.yaml` describe the API in a local cluster: 2 replicas, a `readinessProbe` on `/docs`, CPU and memory limits and a ClusterIP Service. Variables come from a Secret created from `.env`. `script.sh` applies both files and runs `port-forward` to `localhost:8000`. The manifests only deploy the API; the database, Redis and the other services aren't in the cluster.
 
-- [Docker Desktop](https://www.docker.com/products/docker-desktop/) instalado e em execução
+---
 
-Só isso. Python, Poetry, PostgreSQL e Redis ficam dentro dos containers.
+## Getting started
 
-### Passo a passo
+### Requirements
 
-**1. Clone o repositório**
+- [Docker Desktop](https://www.docker.com/products/docker-desktop/) installed and running
+
+That's all. Python, Poetry, PostgreSQL and Redis live inside the containers.
+
+### Step by step
+
+**1. Clone the repository**
 
 ```bash
-git clone https://github.com/ilucasoliveira/gerenciador-de-livros-em-python.git
-cd gerenciador-de-livros-em-python
+git clone https://github.com/ilucasoliveira/book-manager-api.git
+cd book-manager-api
 ```
 
-**2. Crie o arquivo `.env` a partir do exemplo**
+**2. Create the `.env` file from the example**
 
 ```bash
 cp .env.example .env
 ```
 
-Depois abra o `.env` e preencha os valores:
+Then open `.env` and fill in the values:
 
 ```env
-# Conexão da aplicação com o banco
-# ATENÇÃO: o host é "db" (nome do serviço no Compose), não "localhost"
-# ATENÇÃO: o driver "+asyncpg" é obrigatório, a engine é assíncrona
-DATABASE_URL=postgresql+asyncpg://postgres:SUA_SENHA_AQUI@db:5432/backend_book_ebac
+# App connection to the database
+# NOTE: the host is "db" (the Compose service name), not "localhost"
+# NOTE: the "+asyncpg" driver is required, because the engine is async
+DATABASE_URL=postgresql+asyncpg://postgres:YOUR_PASSWORD_HERE@db:5432/backend_book_ebac
 
-# Credenciais do PostgreSQL (usadas pelo container do banco)
+# PostgreSQL credentials (used by the database container)
 POSTGRES_USER=postgres
-POSTGRES_PASSWORD=SUA_SENHA_AQUI
+POSTGRES_PASSWORD=YOUR_PASSWORD_HERE
 POSTGRES_DB=backend_book_ebac
 
-# Cache e broker
-# ATENÇÃO: o host é "redis" (nome do serviço no Compose), não "localhost"
+# Cache and broker
+# NOTE: the host is "redis" (the Compose service name), not "localhost"
 REDIS_HOST=redis
 REDIS_PORT=6379
 
-# Credenciais do HTTP Basic Auth da API
+# API HTTP Basic Auth credentials
 MEU_USUARIO=
 MINHA_SENHA=
 ```
 
-> ⚠️ A senha do banco aparece **duas vezes**: em `DATABASE_URL` e em `POSTGRES_PASSWORD`. Os dois valores precisam ser idênticos.
+> The database password appears **twice**: in `DATABASE_URL` and in `POSTGRES_PASSWORD`. Both values must match.
 
-> ⚠️ Dentro de um container, `localhost` aponta para o próprio container. Serviços do Compose se enxergam pelo **nome do serviço** (`db`, `redis`). Esse é o erro mais comum ao containerizar uma aplicação que antes rodava direto na máquina.
+> Inside a container, `localhost` points to the container itself. Compose services reach each other by **service name** (`db`, `redis`). This is the most common mistake when containerizing an app that used to run directly on the machine.
 
-> ℹ️ `MEU_USUARIO` e `MINHA_SENHA` são obrigatórios. Se ficarem vazios, a aplicação se recusa a subir e exibe a mensagem no log, em vez de quebrar depois na primeira requisição.
+> `MEU_USUARIO` and `MINHA_SENHA` are required. If they are empty, the app refuses to start and logs the reason, instead of failing later on the first request.
 
-**3. Suba os containers**
+**3. Start the containers**
 
 ```bash
 docker compose up --build
 ```
 
-Aguarde até ver `Application startup complete` no `livros-api` e `celery@... ready` no `livros-celery`.
+Wait until you see `Application startup complete` in `livros-api` and `celery@... ready` in `livros-celery`.
 
-**4. Crie as tabelas**
+**4. Create the tables**
 
-Em outro terminal, na mesma pasta:
+In another terminal, in the same folder:
 
 ```bash
 docker compose exec app python -m app.create_table
 ```
 
-> ⚠️ O `-m` não é opcional. Os módulos vivem dentro do pacote `app/` e se importam por caminho absoluto (`from app.models import Base`). Rodar `python app/create_table.py` trataria o arquivo como script solto, fora do pacote, e o import quebraria.
+> The `-m` isn't optional. The modules live inside the `app/` package and import each other by absolute path (`from app.models import Base`). Running `python app/create_table.py` would treat the file as a loose script, outside the package, and the import would fail.
 
-> ⚠️ O script usa `Base.metadata.create_all()`, que **apenas cria tabelas inexistentes**. Ele não altera tabelas já criadas. Se você mudar o modelo depois, rode `docker compose down -v` para recriar o banco do zero, ou adote o Alembic.
+> The script uses `Base.metadata.create_all()`, which **only creates missing tables**. It doesn't change existing ones. If you change the model later, run `docker compose down -v` to recreate the database from scratch, or adopt Alembic.
 
-Pronto. A API está em `http://localhost:8000`.
+Done. The API is at `http://localhost:8000`.
 
 ---
 
-## 🐳 Comandos úteis
+## Useful commands
 
-| Comando                                                        | Descrição                                   |
+| Command                                                        | Description                                 |
 | -------------------------------------------------------------- | ------------------------------------------- |
-| `docker compose up -d`                                         | Sobe em segundo plano                       |
-| `docker compose logs -f app`                                   | Acompanha os logs da API                    |
-| `docker compose logs -f celery`                                | Acompanha os logs do worker                 |
-| `docker compose down`                                          | Derruba os containers (**mantém** os dados) |
-| `docker compose down -v`                                       | Derruba e **apaga** o banco                 |
-| `docker compose exec app bash`                                 | Abre um terminal dentro do container da API |
-| `docker compose exec db psql -U postgres -d backend_book_ebac` | Acessa o banco via psql                     |
-| `docker compose exec redis redis-cli KEYS "livro*"`            | Lista as chaves de cache                    |
-| `docker compose exec redis redis-cli LLEN livros`              | Mostra o tamanho da fila do Celery          |
-| `docker compose ps`                                            | Mostra o status dos containers              |
+| `docker compose up -d`                                         | Starts in the background                    |
+| `docker compose logs -f app`                                   | Follows the API logs                        |
+| `docker compose logs -f celery`                                | Follows the worker logs                     |
+| `docker compose down`                                          | Stops the containers (**keeps** the data)   |
+| `docker compose down -v`                                       | Stops them and **deletes** the database     |
+| `docker compose exec app bash`                                 | Opens a shell inside the API container      |
+| `docker compose exec db psql -U postgres -d backend_book_ebac` | Opens the database with psql                |
+| `docker compose exec redis redis-cli KEYS "livro*"`            | Lists the cache keys                        |
+| `docker compose exec redis redis-cli LLEN livros`              | Shows the Celery queue length               |
+| `docker compose ps`                                            | Shows container status                      |
 
-O código é montado via bind mount e o uvicorn roda com `--reload`: alterações em arquivos `.py` são aplicadas automaticamente, sem rebuild. Use `--build` apenas ao alterar o `Dockerfile` ou o `pyproject.toml`.
+The code is mounted with a bind mount and uvicorn runs with `--reload`: changes to `.py` files apply automatically, with no rebuild. Use `--build` only when you change the `Dockerfile` or `pyproject.toml`.
 
-> ⚠️ O worker do Celery **não** tem hot reload. Ao alterar `tasks.py` ou `celery_app.py`, reinicie o serviço com `docker compose restart celery`.
+> The Celery worker has **no** hot reload. When you change `tasks.py` or `celery_app.py`, restart it with `docker compose restart celery`.
 
-> ⚠️ Evite manter o projeto em pastas sincronizadas por nuvem (OneDrive, Dropbox, Google Drive). O bind mount dessas pastas quebra o file watcher do `--reload`.
+> Avoid keeping the project in cloud-synced folders (OneDrive, Dropbox, Google Drive). Bind mounts of those folders break the `--reload` file watcher.
 
 ---
 
-## 🗄️ Acessando o banco pelo pgAdmin
+## Accessing the database with pgAdmin
 
-| Campo    | Valor                        |
+| Field    | Value                        |
 | -------- | ---------------------------- |
 | Host     | `localhost`                  |
-| Porta    | `5433`                       |
+| Port     | `5433`                       |
 | Database | `backend_book_ebac`          |
-| Username | valor de `POSTGRES_USER`     |
-| Password | valor de `POSTGRES_PASSWORD` |
+| Username | value of `POSTGRES_USER`     |
+| Password | value of `POSTGRES_PASSWORD` |
 
-> A porta externa é `5433` para não conflitar com uma instalação local do PostgreSQL na `5432`. A aplicação usa `5432`, porque fala com o container pela rede interna e não passa por esse mapeamento.
-
----
-
-## 🔐 Autenticação
-
-A API utiliza **HTTP Basic Authentication**, com as credenciais carregadas de variáveis de ambiente (nada fixo no código) e comparação via `secrets.compare_digest`, que protege contra ataques de temporização.
-
-As variáveis são validadas na inicialização do módulo: se `MEU_USUARIO` ou `MINHA_SENHA` estiverem ausentes ou vazias, a aplicação levanta `RuntimeError` e não sobe.
-
-> ℹ️ HTTP Basic transmite as credenciais em Base64, o que **não** é criptografia. É adequado para fins didáticos; em produção seria necessário HTTPS e, preferencialmente, JWT ou OAuth2.
+> The external port is `5433` so it doesn't clash with a local PostgreSQL install on `5432`. The app uses `5432`, because it talks to the container over the internal network and skips this mapping.
 
 ---
 
-## 🗂️ Estrutura do projeto
+## Authentication
+
+The API uses **HTTP Basic Authentication**, with credentials loaded from environment variables (nothing hard-coded) and compared with `secrets.compare_digest`, which protects against timing attacks.
+
+The variables are validated when the module loads: if `MEU_USUARIO` or `MINHA_SENHA` is missing or empty, the app raises `RuntimeError` and doesn't start.
+
+> HTTP Basic sends credentials in Base64, which is **not** encryption. It suits a learning project; in production it would need HTTPS and, preferably, JWT or OAuth2.
+
+---
+
+## Project structure
 
 ```
-gerenciador-de-livros-em-python/
+book-manager-api/
 ├── app/
-│   ├── __init__.py       # marca o diretório como pacote Python
-│   ├── main.py           # rotas e lógica dos endpoints
-│   ├── auth.py           # autenticação HTTP Basic
-│   ├── cache.py          # cliente Redis assíncrono e funções de cache
-│   ├── celery_app.py     # instância e configuração do Celery
-│   ├── tasks.py          # tarefas executadas pelo worker
-│   ├── database.py       # engine e sessão assíncrona do SQLAlchemy
-│   ├── models.py         # modelo ORM (tabela Livro)
-│   ├── schemas.py        # schemas Pydantic (validação de entrada/saída)
-│   ├── kafka_producer.py # producer do Kafka (eventos de livros)
-│   ├── log_formatter.py  # formatador de logs em JSON
-│   └── create_table.py   # script para criar as tabelas no banco
-├── tests/                # testes com pytest
+│   ├── __init__.py       # marks the folder as a Python package
+│   ├── main.py           # routes and endpoint logic
+│   ├── auth.py           # HTTP Basic authentication
+│   ├── cache.py          # async Redis client and cache helpers
+│   ├── celery_app.py     # Celery instance and settings
+│   ├── tasks.py          # tasks run by the worker
+│   ├── database.py       # SQLAlchemy async engine and session
+│   ├── models.py         # ORM model (Livro table)
+│   ├── schemas.py        # Pydantic schemas (input and output validation)
+│   ├── kafka_producer.py # Kafka producer (book events)
+│   ├── log_formatter.py  # JSON log formatter
+│   └── create_table.py   # script that creates the database tables
+├── tests/                # pytest tests
 ├── logstash/
 │   └── logstash.conf     # pipeline: app.log -> Elasticsearch
-├── logs/                 # app.log, lido pelo Logstash
+├── logs/                 # app.log, read by Logstash
 ├── .github/workflows/
-│   └── python-app.yml    # CI: testes + build e validação da imagem
-├── logging.yaml          # configuração de logging (terminal + JSON)
-├── deployment.yaml       # Kubernetes: Deployment da API (estudo)
-├── service.yaml          # Kubernetes: Service ClusterIP (estudo)
-├── script.sh             # aplica os manifests e faz port-forward
-├── Dockerfile            # imagem da aplicação
-├── docker-compose.yml    # orquestração (app, db, redis, celery, kafka, ELK)
+│   └── python-app.yml    # CI: tests + image build and validation
+├── logging.yaml          # logging config (terminal + JSON)
+├── deployment.yaml       # Kubernetes: API Deployment (study)
+├── service.yaml          # Kubernetes: ClusterIP Service (study)
+├── script.sh             # applies the manifests and runs port-forward
+├── Dockerfile            # app image
+├── docker-compose.yml    # orchestration (app, db, redis, celery, kafka, ELK)
 ├── .dockerignore
-├── pyproject.toml        # dependências (Poetry)
+├── pyproject.toml        # dependencies (Poetry)
 ├── poetry.lock
-├── .env.example          # modelo das variáveis de ambiente (versionado)
-├── .env                  # variáveis reais (não versionado)
+├── .env.example          # environment variable template (committed)
+├── .env                  # real variables (not committed)
 ├── .gitignore
 └── README.md
 ```
 
-> O `__init__.py` é o que transforma `app/` em um pacote importável. É ele que faz `from app.models import Base` e `uvicorn app.main:app` funcionarem.
+> `__init__.py` is what makes `app/` an importable package. It's what lets `from app.models import Base` and `uvicorn app.main:app` work.
 
 ---
 
-## 📖 Documentação interativa
+## Interactive docs
 
-Com os containers no ar, acesse o **Swagger UI**:
+With the containers running, open **Swagger UI**:
 
 ```
 http://localhost:8000/docs
 ```
 
-Clique em **Authorize** 🔒, informe as credenciais definidas em `MEU_USUARIO` e `MINHA_SENHA`, e teste os endpoints diretamente pelo navegador.
+Click **Authorize**, enter the credentials set in `MEU_USUARIO` and `MINHA_SENHA`, and try the endpoints right from the browser.
 
 ---
 
-## 📦 Exemplos de uso
+## Usage examples
 
-### Adicionar um livro
+### Add a book
 
 ```http
 POST /adicionar
-Authorization: Basic <usuario_e_senha_em_base64>
+Authorization: Basic <base64_username_and_password>
 Content-Type: application/json
 
 {
@@ -440,16 +440,16 @@ Content-Type: application/json
 }
 ```
 
-O campo `nome` tem constraint `UNIQUE` no banco: tentar cadastrar um título repetido retorna `409`.
+The `nome` field has a `UNIQUE` constraint in the database: trying to add a duplicate title returns `409`.
 
-### Listar livros (com paginação)
+### List books (paginated)
 
 ```http
 GET /ler?page=1&limit=10
-Authorization: Basic <usuario_e_senha_em_base64>
+Authorization: Basic <base64_username_and_password>
 ```
 
-Resposta:
+Response:
 
 ```json
 {
@@ -469,17 +469,17 @@ Resposta:
 }
 ```
 
-Catálogo vazio ou página além do total retornam `200` com `livros: []`, não `404`.
+An empty catalog or a page past the total returns `200` with `livros: []`, not `404`.
 
-A primeira chamada consulta o banco e grava o resultado no Redis. As seguintes, dentro da janela de TTL, são servidas direto do cache.
+The first call queries the database and stores the result in Redis. The following calls, within the TTL window, are served straight from the cache.
 
-### Enfileirar uma tarefa
+### Queue a task
 
 ```http
 POST /calcular/soma?a=2&b=3
 ```
 
-Resposta imediata:
+Immediate response:
 
 ```json
 {
@@ -488,117 +488,115 @@ Resposta imediata:
 }
 ```
 
-O `200` significa apenas que a mensagem foi publicada na fila. O resultado aparece no log do worker cerca de três segundos depois.
+The `200` only means the message was published to the queue. The result shows up in the worker log about three seconds later.
 
-### Inspecionar o cache
+### Inspect the cache
 
 ```http
 GET /debug/redis
-Authorization: Basic <usuario_e_senha_em_base64>
+Authorization: Basic <base64_username_and_password>
 ```
 
-O campo `ttl` traz os segundos restantes. O valor `-1` indica chave sem prazo de expiração e `-2`, chave inexistente. Uma lista vazia normalmente significa que os 30 segundos de TTL já passaram.
+The `ttl` field holds the seconds left. `-1` means a key with no expiry and `-2` a key that doesn't exist. An empty list usually means the 30-second TTL has already passed.
 
 ---
 
-## 📐 Modelo de dados
+## Data model
 
-### Livro (criação)
+### Livro (create)
 
-| Campo   | Tipo     | Obrigatório | Restrições           | Descrição         |
-| ------- | -------- | ----------- | -------------------- | ----------------- |
-| nome    | `string` | ✅          | 1 a 300, **único**   | Título do livro   |
-| autor   | `string` | ✅          | 1 a 200              | Nome do autor     |
-| ano     | `int`    | ✅          | 1000 até o ano atual | Ano de publicação |
-| sinopse | `string` | ❌          | até 1000             | Resumo do livro   |
+| Field   | Type     | Required | Constraints                | Description      |
+| ------- | -------- | -------- | -------------------------- | ---------------- |
+| nome    | `string` | Yes      | 1 to 300, **unique**       | Book title       |
+| autor   | `string` | Yes      | 1 to 200                   | Author name      |
+| ano     | `int`    | Yes      | 1000 up to the current year | Publication year |
+| sinopse | `string` | No       | up to 1000                 | Book summary     |
 
-### UpdateLivro (atualização parcial)
+### UpdateLivro (partial update)
 
-Todos os campos acima ficam opcionais, permitindo atualizações parciais via `PATCH`. Campos omitidos no corpo não são alterados, graças ao `model_dump(exclude_unset=True)`.
+All the fields above become optional, allowing partial updates via `PATCH`. Fields left out of the body aren't changed, thanks to `model_dump(exclude_unset=True)`.
 
-### Códigos de resposta
+### Response codes
 
-| Código | Significado                         |
-| ------ | ----------------------------------- |
-| `200`  | Requisição bem-sucedida             |
-| `201`  | Livro criado                        |
-| `204`  | Livro removido (sem conteúdo)       |
-| `400`  | Parâmetros de paginação inválidos   |
-| `401`  | Credenciais ausentes ou inválidas   |
-| `404`  | Livro não encontrado (PATCH/DELETE) |
-| `409`  | Já existe um livro com esse nome    |
-| `422`  | Corpo da requisição inválido        |
-
----
-
-## ⚠️ Limitações conhecidas
-
-Pontos identificados e conscientemente adiados, por se tratar de um projeto de estudo:
-
-- **Sem consulta de uma tarefa específica**: `GET /tarefas/recentes` mostra as últimas 50, mas ainda não existe `GET /tarefas/{task_id}` para consultar uma só.
-- **`KEYS` em vez de `SCAN`**: a inspeção e a invalidação do cache usam `KEYS`, que varre todo o keyspace. O Redis é single-threaded, então em bases grandes isso bloqueia o servidor.
-- **Chaves `livro:{id}` sem consumidor**: são gravadas e invalidadas, mas nenhum endpoint as lê. Falta um `GET /livro/{id}`. A chave também é gravada a partir do schema de entrada, sem o campo `id`.
-- **Falha do cache derruba a requisição**: se o Redis estiver indisponível, os endpoints retornam `500`, mesmo com a operação no banco bem-sucedida. O ideal é registrar o erro em log e seguir sem cache.
-- **Sem migrações**: o schema é criado via `create_all()`, que não altera tabelas existentes. Alembic resolveria.
-- **Cobertura de testes parcial**: os testes cobrem autenticação, listagem e as tasks do Celery; criação, atualização, exclusão e cache ainda são verificados manualmente pelo Swagger.
-- **Evento só na criação**: o Kafka recebe evento ao criar um livro, mas não ao atualizar ou excluir.
+| Code  | Meaning                              |
+| ----- | ------------------------------------ |
+| `200` | Successful request                   |
+| `201` | Book created                         |
+| `204` | Book deleted (no content)            |
+| `400` | Invalid pagination parameters        |
+| `401` | Missing or invalid credentials       |
+| `404` | Book not found (PATCH/DELETE)        |
+| `409` | A book with that name already exists |
+| `422` | Invalid request body                 |
 
 ---
 
-## 🎓 Contexto de aprendizado
+## Known limitations
 
-Projeto desenvolvido como exercício prático do curso **Full Stack Python** da [EBAC](https://ebaconline.com.br/), cobrindo:
+Points that were identified and deliberately left for later, since this is a learning project:
 
-**API e back-end**
+- **No lookup for a single task**: `GET /tarefas/recentes` shows the last 50, but there is no `GET /tarefas/{task_id}` for a single one yet.
+- **`KEYS` instead of `SCAN`**: cache inspection and invalidation use `KEYS`, which scans the whole keyspace. Redis is single-threaded, so on large datasets this blocks the server.
+- **`livro:{id}` keys with no reader**: they are stored and invalidated, but no endpoint reads them. A `GET /livro/{id}` is missing. The key is also stored from the input schema, without the `id` field.
+- **A cache failure breaks the request**: if Redis is down, the endpoints return `500`, even when the database operation succeeded. Ideally the error would be logged and the request would carry on without the cache.
+- **No migrations**: the schema is created with `create_all()`, which doesn't change existing tables. Alembic would solve this.
+- **Partial test coverage**: tests cover authentication, listing and the Celery tasks; create, update, delete and cache are still checked by hand in Swagger.
+- **Events only on create**: Kafka receives an event when a book is created, but not when it is updated or deleted.
 
-- Criação de APIs REST com FastAPI
-- Métodos HTTP: `GET`, `POST`, `PATCH`, `DELETE`
-- Modelagem e persistência com **SQLAlchemy ORM** assíncrono + **PostgreSQL**
-- Diferença entre operações que exigem `await` e operações em memória na sessão
-- Constraints de integridade (`UNIQUE`) e tratamento de `IntegrityError`
-- Validação com **Pydantic** e `Field` constraints
-- Serialização de objetos ORM com `ConfigDict(from_attributes=True)`
-- Autenticação com **HTTP Basic Auth** e `compare_digest`
-- Validação de configuração na inicialização (fail-fast)
-- Injeção de dependências com `Depends` e paginação
-- Organização em pacote Python e imports absolutos
+---
+
+## What I practiced
+
+Built as a hands-on exercise for the **Full Stack Python** course at [EBAC](https://ebaconline.com.br/), covering:
+
+**API and back end**
+
+- Building REST APIs with FastAPI
+- HTTP methods: `GET`, `POST`, `PATCH`, `DELETE`
+- Modeling and persistence with the async **SQLAlchemy ORM** + **PostgreSQL**
+- The difference between operations that need `await` and in-memory session operations
+- Integrity constraints (`UNIQUE`) and handling `IntegrityError`
+- Validation with **Pydantic** and `Field` constraints
+- Serializing ORM objects with `ConfigDict(from_attributes=True)`
+- Authentication with **HTTP Basic Auth** and `compare_digest`
+- Validating configuration at startup (fail-fast)
+- Dependency injection with `Depends`, and pagination
+- Organizing code as a Python package with absolute imports
 
 **Cache**
 
-- Estratégia **cache-aside** com Redis
-- Modelagem de chaves por parâmetro de consulta e padrões de busca (`livro:*`)
-- Expiração por TTL com `SETEX`
-- Invalidação explícita após escritas, posicionada depois do `commit`
-- Diferença entre expiração (relógio) e invalidação (aplicação)
+- The **cache-aside** strategy with Redis
+- Designing keys per query parameter, and search patterns (`livro:*`)
+- TTL expiry with `SETEX`
+- Explicit invalidation after writes, placed after the `commit`
+- The difference between expiry (the clock) and invalidation (the app)
 
-**Filas e background**
+**Queues and background work**
 
-- Instância do Celery com broker e backend no Redis
-- Registro de tasks via `include`
-- Roteamento de filas com `task_routes` e consumo com `-Q`
-- Diferença entre aceitar uma tarefa e concluí-la
-- Inspeção de filas pelo `redis-cli`
+- A Celery instance with broker and backend in Redis
+- Registering tasks with `include`
+- Queue routing with `task_routes` and consuming with `-Q`
+- The difference between accepting a task and finishing it
+- Inspecting queues with `redis-cli`
 
-**Containerização**
+**Containerization**
 
-- `Dockerfile` com aproveitamento de cache de camadas
-- Orquestração multi-container com **Docker Compose**
-- Rede interna e resolução de serviços por nome
-- Mapeamento de portas e resolução de conflitos com serviços locais
-- **Volumes nomeados** para persistência vs. **bind mounts** para hot reload
-- `healthcheck` + `depends_on` com `service_healthy` e `service_started`
-- Gerenciamento de segredos via `.env` e interpolação `${VARIAVEL}`
-
----
-
-## 👤 Autor
-
-**Lucas de Oliveira**
-GitHub: [ilucasoliveira](https://github.com/ilucasoliveira)
-LinkedIn: [linkedin.com/in/ilucasoliveira/](https://www.linkedin.com/in/ilucasoliveira/)
+- A `Dockerfile` that makes use of layer caching
+- Multi-container orchestration with **Docker Compose**
+- Internal networking and resolving services by name
+- Port mapping and resolving clashes with local services
+- **Named volumes** for persistence vs. **bind mounts** for hot reload
+- `healthcheck` + `depends_on` with `service_healthy` and `service_started`
+- Managing secrets with `.env` and `${VARIABLE}` interpolation
 
 ---
 
-## 📄 Licença
+## License
 
-Este projeto é de uso educacional e não possui licença formal.
+This project is for educational use and has no formal license.
+
+## Author
+
+Built by **Lucas de Oliveira**, Python back-end developer.
+
+[ilucasoliveira.dev](https://ilucasoliveira.dev/en/) · [LinkedIn](https://www.linkedin.com/in/ilucasoliveira/) · [GitHub](https://github.com/ilucasoliveira)
